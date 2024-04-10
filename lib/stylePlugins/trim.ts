@@ -1,11 +1,15 @@
-import { Root } from 'postcss'
-import * as postcss from 'postcss'
+import { PluginCreator, Rule, AtRule } from 'postcss'
 
-export default postcss.plugin('trim', () => (css: Root) => {
-  css.walk(({ type, raws }) => {
-    if (type === 'rule' || type === 'atrule') {
-      if (raws.before) raws.before = '\n'
-      if (raws.after) raws.after = '\n'
-    }
-  })
+const trim = function ({ raws }: Rule | AtRule) {
+  if (raws.before) raws.before = '\n'
+  if (raws.after) raws.after = '\n'
+}
+
+const trimPlugin: PluginCreator<void> = () => ({
+  postcssPlugin: 'trim',
+  AtRule: trim,
+  Rule: trim,
 })
+
+trimPlugin.postcss = true
+export default trimPlugin
