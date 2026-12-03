@@ -204,3 +204,81 @@ test('supports query', () => {
     '@supports ( color: #000 ) {\n.foo[v-scope-xxx] {\n    color: #000;\n}\n}'
   )
 })
+
+test('trim leading whitespace before the first CSS rule', () => {
+  const result = compileStyle({
+    id: 'v-scope-xxx',
+    filename: 'example.vue',
+    source: '\n\n.foo {\n  color: red;\n}\n',
+    scoped: false
+  })
+
+  expect(result.errors).toHaveLength(0)
+  expect(result.code).toBe('.foo {\n  color: red;\n}\n')
+})
+
+test('trim leading whitespace while preserving multiple CSS rules', () => {
+  const result = compileStyle({
+    id: 'v-scope-xxx',
+    filename: 'example.vue',
+    source:
+      '\n\n.foo {\n' +
+      '  color: red;\n' +
+      '}\n\n' +
+      '.bar {\n' +
+      '  color: blue;\n' +
+      '}\n',
+    scoped: false
+  })
+
+  expect(result.errors).toHaveLength(0)
+  expect(result.code).toBe(
+    '.foo {\n' +
+      '  color: red;\n' +
+      '}\n' +
+      '.bar {\n' +
+      '  color: blue;\n' +
+      '}\n'
+  )
+})
+
+test('trim whitespace from an empty stylesheet', () => {
+  const result = compileStyle({
+    id: 'v-scope-xxx',
+    filename: 'example.vue',
+    source: '\n\n  \n\n',
+    scoped: false
+  })
+
+  expect(result.errors).toHaveLength(0)
+  expect(result.code).toBe('')
+})
+
+test('trim leading whitespace before an at-rule', () => {
+  const result = compileStyle({
+    id: 'v-scope-xxx',
+    filename: 'example.vue',
+    source:
+      '\n\n@media print {\n' +
+      '  .foo {\n' +
+      '    color: #000;\n' +
+      '  }\n' +
+      '}',
+    scoped: false
+  })
+
+  expect(result.errors).toHaveLength(0)
+  expect(result.code).toBe('@media print {\n.foo {\n    color: #000;\n}\n}')
+})
+
+test('trim leading whitespace without affecting scoped selectors', () => {
+  const result = compileStyle({
+    id: 'v-scope-xxx',
+    filename: 'example.vue',
+    source: '\n\n.foo {\n  color: red;\n}',
+    scoped: true
+  })
+
+  expect(result.errors).toHaveLength(0)
+  expect(result.code).toBe('.foo[v-scope-xxx] {\n' + '  color: red;\n' + '}')
+})
